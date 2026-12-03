@@ -86,11 +86,15 @@ JOBS_BY_LOB = {
         ("WYMTN", "TETON2", "HN_IOBD"), ("WYMTN", "TETON2", "HN_RISER0"),
         ("WYMTN", "TETON2PDS", "FPB"), ("WYMTN", "TETON2PDS", "SWB"),
         ("WYMTN", "TETON3", "JBOG_RISER"), ("WYMTN", "TETON3PDS", "SWB"),("WYMTN", "TETON3PDS", "RISER"),
+        ("WYMTN", "TETON3MAX", "BB_RISER"),("WYMTN", "TETON3MAX", "BMC"),("WYMTN", "TETON3MAX", "CPU"),
+        ("WYMTN", "TETON3MAX", "FPB"),("WYMTN", "TETON3MAX", "K2V5_RISER"),("WYMTN", "TETON3MAX", "SWB"),
         ("WYMY", "NANAKA", "MB"), ("WYMY", "NANAKA", "PDB"),
         ("WYMY", "GOSHIN11", "FBP"), ("WYMY", "GOSHIN11", "RBP"), ("WYMY", "GOSHIN11", "ITPS"),
         ("WYMY", "TETON2", "HN_IOBD"), ("WYMY", "TETON2", "HN_RISER0"),
         ("WYMY", "TETON2PDS", "FPB"), ("WYMY", "TETON2PDS", "SWB"),
         ("WYMY", "TETON3", "JBOG_RISER"),("WYMY", "TETON3PDS", "RISER"), ("WYMY", "TETON3PDS", "SWB")
+        ("WYMY", "TETON3MAX", "BB_RISER"),("WYMY", "TETON3MAX", "BMC"),("WYMY", "TETON3MAX", "CPU"),
+        ("WYMY", "TETON3MAX", "FPB"),("WYMY", "TETON3MAX", "K2V5_RISER"),("WYMY", "TETON3MAX", "SWB"),
     ],
 }
 
