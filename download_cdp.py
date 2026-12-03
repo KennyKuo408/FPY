@@ -92,7 +92,7 @@ JOBS_BY_LOB = {
         ("WYMY", "GOSHIN11", "FBP"), ("WYMY", "GOSHIN11", "RBP"), ("WYMY", "GOSHIN11", "ITPS"),
         ("WYMY", "TETON2", "HN_IOBD"), ("WYMY", "TETON2", "HN_RISER0"),
         ("WYMY", "TETON2PDS", "FPB"), ("WYMY", "TETON2PDS", "SWB"),
-        ("WYMY", "TETON3", "JBOG_RISER"),("WYMY", "TETON3PDS", "RISER"), ("WYMY", "TETON3PDS", "SWB")
+        ("WYMY", "TETON3", "JBOG_RISER"),("WYMY", "TETON3PDS", "RISER"), ("WYMY", "TETON3PDS", "SWB"),
         ("WYMY", "TETON3MAX", "BB_RISER"),("WYMY", "TETON3MAX", "BMC"),("WYMY", "TETON3MAX", "CPU"),
         ("WYMY", "TETON3MAX", "FPB"),("WYMY", "TETON3MAX", "K2V5_RISER"),("WYMY", "TETON3MAX", "SWB")
     ],
