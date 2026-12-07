@@ -159,6 +159,7 @@ def build_section(key, d):
     iS, iP, iB = ix("Site", 0), ix("Project", 1), ix("Board", 2)
     iF, iN = ix("FPY (%)", 6), ix("NDF", 8)
     ncol = len(h)
+    keep = [i for i, c in enumerate(h) if not c.lower().startswith("top issue")]
     rows = [r + [""] * (ncol - len(r)) for r in rows]
     kept = [r for r in rows if norm(r[iB]) != "UNKNOWN"]
     rep["rows"], rep["ignored_unknown"] = len(kept), len(rows) - len(kept)
@@ -196,8 +197,8 @@ def build_section(key, d):
         if fc == "r":
             reds[lob].append(f"{site} / {proj} / {board}：FPY {pct(r[iF])}（標準 {std}%）")
         tds = []
-        for i, v in enumerate(r[:ncol]):
-            v = esc(v.strip())
+        for i in keep:
+            v = esc(r[i].strip())
             cls = "t" if i in (iS, iP, iB) else (fc if i == iF else nc if i == iN else "")
             tds.append(f"<td class={cls}>{v}</td>" if cls else f"<td>{v}</td>")
         groups[lob].append("<tr>" + "".join(tds) + "</tr>")
@@ -214,11 +215,11 @@ def build_section(key, d):
     else:
         li.append(f"{d['none']}無 FPY 紅色異常項目")
 
-    th = "<tr>" + "".join(f"<th>{esc(c)}</th>" for c in h) + "</tr>"
+    th = "<tr>" + "".join(f"<th>{esc(h[i])}</th>" for i in keep) + "</tr>"
     body = []
     for k in (1, 2, 3):
         if groups[k]:
-            body.append(f"<tr><td class=g colspan={ncol}>LoB {k}</td></tr>")
+            body.append(f"<tr><td class=g colspan={len(keep)}>LoB {k}</td></tr>")
             body.extend(groups[k])
     html = (f"<p class=h>{d['label']}</p><p>{d['title']}</p>"
             "<ul>" + "".join(f"<li>{x}</li>" for x in li) + "</ul><br>"
@@ -283,7 +284,11 @@ def cmd_build(args):
     os.makedirs(OUT, exist_ok=True)
     with open(os.path.join(OUT, "meta.json"), "w", encoding="utf-8") as f:
         json.dump(meta, f, ensure_ascii=False, indent=1)
-    print(json.dumps(meta, ensure_ascii=False, separators=(",", ":")))
+    brief = json.loads(json.dumps(meta))
+    for r in brief["report"]:
+        if "default_standard" in r:
+            r["default_standard"] = len(r["default_standard"])
+    print(json.dumps(brief, ensure_ascii=False, separators=(",", ":")))
 
 
 def cmd_links(args):
