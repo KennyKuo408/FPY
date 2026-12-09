@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       start:
-        description: "起始 YYYY-MM-DD HH:MM（留空 = 昨天 14:00）"
+        description: "起始 YYYY-MM-DD HH:MM（留空 = 結束日前一天 14:00）"
         required: false
         default: ""
         type: string
@@ -45,7 +45,7 @@ jobs:
       - name: 安裝套件
         run: pip install -r requirements.txt
 
-            - name: 計算區間
+      - name: 計算區間
         env:
           IN_START: ${{ inputs.start }}
           IN_END: ${{ inputs.end }}
