@@ -1,2 +1,0 @@
-﻿Site,LoB,Project,Board,Input Qty,Output Qty,Failure Qty,FPY,VPY,NDF,P10 (sec),P50 (sec),P90 (sec),Std (sec),Top Issue 1,Top Issue 2,Top Issue 3
-WYMY,LoB 3,TETON3MAX,CPU,12,6,6,0.5,0.5,0.0,4446.405000000001,4729.114,5009.612499999999,,"TM_PRBS_CHECK_BG (3, 25.0%)","TM_RAMDISK_LOG_CHECK (3, 25.0%)",
