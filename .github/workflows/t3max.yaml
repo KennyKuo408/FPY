@@ -45,29 +45,27 @@ jobs:
       - name: 安裝套件
         run: pip install -r requirements.txt
 
-      - name: 計算區間
+            - name: 計算區間
         env:
           IN_START: ${{ inputs.start }}
           IN_END: ${{ inputs.end }}
         run: |
-          START="${IN_START:-$(date -d 'yesterday' '+%Y-%m-%d') 14:00}"
           END="${IN_END:-$(date '+%Y-%m-%d') 14:00}"
+          START="${IN_START:-$(date -d "${END%% *} -1 day" '+%Y-%m-%d') 14:00}"
           TAG=$(date -d "$END" '+%Y%m%d')      # 資料夾用結束日
           echo "START=$START" >> "$GITHUB_ENV"
           echo "END=$END"     >> "$GITHUB_ENV"
           echo "TAG=$TAG"     >> "$GITHUB_ENV"
           echo "區間：$START ~ $END  → T3MAX/$TAG"
 
-      - name: 執行 fpy_all.py 與 board_report_all.py
+      - name: 執行 board_report_all.py
         env:
           DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
           DATABRICKS_HTTP_PATH: ${{ secrets.DATABRICKS_HTTP_PATH }}
           DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
         run: |
           mkdir -p "$OUT_DIR"
-          ARGS=(--start "$START" --end "$END" --job "$JOB" --upn "$UPN")
-          python fpy_all.py "${ARGS[@]}"
-          python board_report_all.py "${ARGS[@]}"
+          python board_report_all.py --start "$START" --end "$END" --job "$JOB" --upn "$UPN"
           echo "產出的檔案："
           ls -l "$OUT_DIR"
           if [ -z "$(ls -A "$OUT_DIR")" ]; then
