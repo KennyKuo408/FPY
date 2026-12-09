@@ -1,0 +1,108 @@
+name: T3MAX Daily
+
+# 由 cron-job.org 每日 14:20 (Asia/Taipei) 透過 API 觸發；也可在 Actions 頁手動執行
+on:
+  workflow_dispatch:
+    inputs:
+      start:
+        description: "起始 YYYY-MM-DD HH:MM（留空 = 昨天 14:00）"
+        required: false
+        default: ""
+        type: string
+      end:
+        description: "結束 YYYY-MM-DD HH:MM（留空 = 今天 14:00）"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-cdp           # 與 daily2.yml 同組，避免同時 push 互搶
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      TZ: Asia/Taipei
+      OUT_DIR: ${{ github.workspace }}/out_t3max
+      JOB: WYMY:TETON3MAX:CPU
+      UPN: B91.12N10.0002
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: 安裝套件
+        run: pip install -r requirements.txt
+
+      - name: 計算區間
+        env:
+          IN_START: ${{ inputs.start }}
+          IN_END: ${{ inputs.end }}
+        run: |
+          START="${IN_START:-$(date -d 'yesterday' '+%Y-%m-%d') 14:00}"
+          END="${IN_END:-$(date '+%Y-%m-%d') 14:00}"
+          TAG=$(date -d "$END" '+%Y%m%d')      # 資料夾用結束日
+          echo "START=$START" >> "$GITHUB_ENV"
+          echo "END=$END"     >> "$GITHUB_ENV"
+          echo "TAG=$TAG"     >> "$GITHUB_ENV"
+          echo "區間：$START ~ $END  → T3MAX/$TAG"
+
+      - name: 執行 fpy_all.py 與 board_report_all.py
+        env:
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_HTTP_PATH: ${{ secrets.DATABRICKS_HTTP_PATH }}
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+        run: |
+          mkdir -p "$OUT_DIR"
+          ARGS=(--start "$START" --end "$END" --job "$JOB" --upn "$UPN")
+          python fpy_all.py "${ARGS[@]}"
+          python board_report_all.py "${ARGS[@]}"
+          echo "產出的檔案："
+          ls -l "$OUT_DIR"
+          if [ -z "$(ls -A "$OUT_DIR")" ]; then
+            echo "::error::沒有產出任何檔案（可能區間內無資料）"
+            exit 1
+          fi
+
+      - name: Commit 到 T3MAX/日期/
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+
+          backup="$RUNNER_TEMP/t3max_$TAG"
+          rm -rf "$backup"
+          cp -r "$OUT_DIR" "$backup"
+
+          for i in 1 2 3; do
+            git fetch origin main
+            git reset --hard origin/main
+            rm -rf "T3MAX/$TAG"
+            mkdir -p T3MAX
+            cp -r "$backup" "T3MAX/$TAG"
+
+            git add -f "T3MAX/$TAG"           # .gitignore 擋 xlsx/csv，強制加入
+            if git diff --cached --quiet; then
+              echo "內容相同，不需要 commit"
+              exit 0
+            fi
+            git commit -m "T3MAX report $TAG ($START ~ $END)"
+            if git push origin HEAD:main; then
+              echo "push 成功"
+              exit 0
+            fi
+            echo "push 失敗，第 $i 次重試..."
+            sleep 5
+          done
+          echo "::error::重試 3 次仍無法 push"
+          exit 1
