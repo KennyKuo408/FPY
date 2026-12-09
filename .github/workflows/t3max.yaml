@@ -73,6 +73,26 @@ jobs:
             exit 1
           fi
 
+      - name: 第一個工作表（彙總）轉 csv
+        run: |
+          pip install -q openpyxl
+          python - <<'EOF'
+          import os
+          from pathlib import Path
+          import pandas as pd
+
+          files = list(Path(os.environ["OUT_DIR"]).glob("[0-9]*.xlsx"))   # 數字（時間）開頭
+          if not files:
+              raise SystemExit("找不到時間開頭的 xlsx")
+
+          for f in files:
+              df = pd.read_excel(f, sheet_name=0, header=None,           # 0 = 第一個工作表
+                                 dtype=str, keep_default_na=False)
+              out = f.with_suffix(".csv")
+              df.to_csv(out, index=False, header=False, encoding="utf-8-sig")
+              print("產出", out.name)
+          EOF
+
       - name: Commit 到 T3MAX/日期/
         run: |
           git config user.name "github-actions[bot]"
