@@ -1,0 +1,2 @@
+﻿Site,Project,Board,Input Qty,Output Qty,Failure Qty,FPY (%),VPY (%),NDF,P10 (sec),P50 (sec),P90 (sec),Std (sec),Top Issue 1,Top Issue 2,Top Issue 3
+WYMY,TETON3MAX,CPU,320,296,53,0.834375,0.925,0.09062500000000007,4233.919,4630.041999999999,5402.595,,"TM_PRBS_CHECK_BG (33, 10.3%)","TM_CPU_NSK_CHECK (9, 2.8%)","TM_PRBS_TEST_BG (8, 2.5%)"
